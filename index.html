@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEFENDER — Classic Arcade Space Shooter</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="arcade-cabinet">
+    <div id="bezel-top">
+      <div class="bezel-brand">DEFENDER <span class="bezel-sub">ARCADE EDITION</span></div>
+      <div class="bezel-actions">
+        <button id="btn-bezel-mute" type="button" class="bezel-btn">MUTE</button>
+        <button id="btn-bezel-pause" type="button" class="bezel-btn">PAUSE</button>
+        <button id="btn-bezel-fullscreen" type="button" class="bezel-btn">FULLSCREEN</button>
+      </div>
+    </div>
+
+    <div id="viewport-wrap">
+      <canvas id="game-canvas" width="960" height="600"></canvas>
+      <div id="crt-scanlines"></div>
+
+      <!-- TITLE SCREEN -->
+      <div id="screen-title" class="overlay-screen">
+        <div class="title-panel">
+          <div class="arcade-subtitle">1981 RETRO ARCADE SPACE SHOOTER</div>
+          <h1 class="defender-logo">DEFENDER</h1>
+          <p class="title-tagline">PATROL THE PLANET &bull; RESCUE THE HUMANOIDS &bull; STOP THE ALIEN SWARM</p>
+
+          <div class="enemy-legend">
+            <div class="legend-item"><span class="dot dot-lander"></span>LANDER <b>150</b></div>
+            <div class="legend-item"><span class="dot dot-mutant"></span>MUTANT <b>150</b></div>
+            <div class="legend-item"><span class="dot dot-baiter"></span>BAITER <b>200</b></div>
+            <div class="legend-item"><span class="dot dot-bomber"></span>BOMBER <b>250</b></div>
+            <div class="legend-item"><span class="dot dot-pod"></span>POD <b>1000</b></div>
+            <div class="legend-item"><span class="dot dot-swarmer"></span>SWARMER <b>150</b></div>
+            <div class="legend-item"><span class="dot dot-human"></span>RESCUE <b>500</b></div>
+          </div>
+
+          <div class="menu-stack">
+            <button id="btn-start" type="button" class="arcade-btn arcade-btn-primary">START GAME</button>
+            <button id="btn-highscores" type="button" class="arcade-btn">HIGH SCORES</button>
+            <button id="btn-controls" type="button" class="arcade-btn">CONTROLS</button>
+            <button id="btn-sound" type="button" class="arcade-btn">SOUND SETTINGS</button>
+            <button id="btn-title-fullscreen" type="button" class="arcade-btn">FULLSCREEN (F)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- HIGH SCORES SCREEN -->
+      <div id="screen-highscores" class="overlay-screen hidden">
+        <div class="menu-panel">
+          <h2 class="panel-title">HALL OF DEFENDERS</h2>
+          <table class="hs-table">
+            <thead>
+              <tr>
+                <th>RANK</th>
+                <th>PILOT</th>
+                <th>SCORE</th>
+                <th>WAVE</th>
+                <th>RESCUED</th>
+              </tr>
+            </thead>
+            <tbody id="highscores-tbody"></tbody>
+          </table>
+          <div class="menu-row">
+            <button id="btn-hs-back" type="button" class="arcade-btn arcade-btn-primary">BACK</button>
+            <button id="btn-hs-reset" type="button" class="arcade-btn arcade-btn-danger">RESET SCORES</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTROLS SCREEN -->
+      <div id="screen-controls" class="overlay-screen hidden">
+        <div class="menu-panel menu-panel-wide">
+          <h2 class="panel-title">FLIGHT CONTROLS</h2>
+          <p class="panel-hint">Click any binding and press a key to remap (ESC cancels).</p>
+          <div id="controls-grid" class="controls-grid"></div>
+          <div id="gamepad-status" class="gamepad-status"></div>
+          <div class="menu-row">
+            <button id="btn-ctrl-back" type="button" class="arcade-btn arcade-btn-primary">BACK</button>
+            <button id="btn-ctrl-reset" type="button" class="arcade-btn">RESET DEFAULTS</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SOUND SETTINGS SCREEN -->
+      <div id="screen-sound" class="overlay-screen hidden">
+        <div class="menu-panel">
+          <h2 class="panel-title">AUDIO &amp; DISPLAY</h2>
+          <div class="settings-list">
+            <label class="setting-row">
+              <span>MASTER MUTE</span>
+              <input id="opt-mute" type="checkbox" />
+            </label>
+            <label class="setting-row">
+              <span>SFX VOLUME (<span id="opt-sfx-val">75%</span>)</span>
+              <input id="opt-sfx-vol" type="range" min="0" max="100" value="75" />
+            </label>
+            <label class="setting-row">
+              <span>MUSIC VOLUME (<span id="opt-music-val">45%</span>)</span>
+              <input id="opt-music-vol" type="range" min="0" max="100" value="45" />
+            </label>
+            <label class="setting-row">
+              <span>CRT SCANLINES</span>
+              <input id="opt-scanlines" type="checkbox" checked />
+            </label>
+          </div>
+          <div class="menu-row">
+            <button id="btn-test-sfx" type="button" class="arcade-btn">TEST LASER SFX</button>
+            <button id="btn-sound-back" type="button" class="arcade-btn arcade-btn-primary">BACK</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAUSE SCREEN -->
+      <div id="screen-pause" class="overlay-screen hidden">
+        <div class="menu-panel">
+          <h2 class="panel-title">GAME PAUSED</h2>
+          <div class="menu-stack">
+            <button id="btn-pause-resume" type="button" class="arcade-btn arcade-btn-primary">RESUME</button>
+            <button id="btn-pause-restart" type="button" class="arcade-btn">RESTART</button>
+            <button id="btn-pause-sound" type="button" class="arcade-btn">SOUND SETTINGS</button>
+            <button id="btn-pause-controls" type="button" class="arcade-btn">CONTROLS</button>
+            <button id="btn-pause-title" type="button" class="arcade-btn arcade-btn-danger">RETURN TO TITLE</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GAME OVER SCREEN -->
+      <div id="screen-gameover" class="overlay-screen hidden">
+        <div class="menu-panel">
+          <h2 class="panel-title gameover-title">GAME OVER</h2>
+          <div class="stats-grid">
+            <div class="stat-box"><span>FINAL SCORE</span><strong id="go-score">0000000</strong></div>
+            <div class="stat-box"><span>HIGH SCORE</span><strong id="go-highscore">0000000</strong></div>
+            <div class="stat-box"><span>WAVES CLEARED</span><strong id="go-waves">0</strong></div>
+            <div class="stat-box"><span>HUMANOIDS RESCUED</span><strong id="go-rescued">0</strong></div>
+            <div class="stat-box stat-box-wide"><span>ALIENS DESTROYED</span><strong id="go-destroyed">0</strong></div>
+          </div>
+
+          <div id="go-record-box" class="record-box hidden">
+            <div class="record-banner">NEW TOP 10 HIGH SCORE! ENTER INITIALS:</div>
+            <div class="record-entry">
+              <input id="go-initials" type="text" maxlength="3" placeholder="AAA" autocomplete="off" />
+              <button id="btn-save-score" type="button" class="arcade-btn arcade-btn-primary arcade-btn-sm">SAVE</button>
+            </div>
+            <div id="go-saved-msg" class="saved-msg hidden">SCORE RECORDED!</div>
+          </div>
+
+          <div class="menu-row">
+            <button id="btn-go-play-again" type="button" class="arcade-btn arcade-btn-primary">PLAY AGAIN</button>
+            <button id="btn-go-title" type="button" class="arcade-btn">TITLE SCREEN</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="control-strip"></div>
+  </div>
+
+  <script src="src/constants.js"></script>
+  <script src="src/math.js"></script>
+  <script src="src/sprites-data.js"></script>
+  <script src="src/sprites.js"></script>
+  <script src="src/storage.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/input.js"></script>
+  <script src="src/terrain.js"></script>
+  <script src="src/particles.js"></script>
+  <script src="src/entities.js"></script>
+  <script src="src/ai.js"></script>
+  <script src="src/radar.js"></script>
+  <script src="src/renderer.js"></script>
+  <script src="src/game.js"></script>
+  <script src="src/ui.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>
